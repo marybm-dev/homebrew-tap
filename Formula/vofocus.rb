@@ -3,8 +3,8 @@
 class Vofocus < Formula
   desc "Drive real VoiceOver on iOS Simulators and devices from agents and CI"
   homepage "https://github.com/marybm-dev/vofocus"
-  url "https://github.com/marybm-dev/vofocus/archive/refs/tags/v0.1.2.tar.gz"
-  sha256 "8d3c271ee2f29fc77d6485adbb74abd74d31c99025a5561bf6952ab6c01fd1ef"
+  url "https://github.com/marybm-dev/vofocus/archive/refs/tags/v0.1.3.tar.gz"
+  sha256 "01de341f1de04a23ce70d5446b9a25756b0949e4f453a4a36fc62fab5e21ac64"
   license "Apache-2.0"
   head "https://github.com/marybm-dev/vofocus.git", branch: "main"
 
@@ -24,12 +24,16 @@ class Vofocus < Formula
       The first time it starts, VOFocus builds its runner with Xcode (a few minutes),
       into ~/Library/Caches/vofocus.
 
-      To use it from an agent:
+      To use it from an agent (on the Simulator):
         claude mcp add vofocus -- #{opt_bin}/vofocus-mcp
+      Then restart the agent session so it loads the server.
 
-      For physical devices, save your Apple developer team once:
-        vofocus setup --team <your team ID>
-      The Simulator needs no setup.
+      For an iPhone or iPad, run this once in a terminal; it checks the device
+      and saves the team that signs the runner:
+        vofocus setup
+      Then ask the agent to use the device: the same server lists your devices
+      and starts on the one you confirm. With options, the server's name comes
+      before -e, as in: claude mcp add vofocus -e VOFOCUS_PORT=8741 -- ...
     EOS
   end
 
