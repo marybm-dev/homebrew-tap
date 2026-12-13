@@ -1,16 +1,24 @@
-# Homebrew formula for VOFocus. On a release, copy it to the tap repository as
-# Formula/vofocus.rb and set url and sha256 for the new tag (see docs/RELEASING.md).
+# Homebrew formula for VOFocus. On a release, .github/workflows/bottle.yml sets url and
+# sha256 for the new tag and adds the bottle block; copy its result here and to the tap
+# repository as Formula/vofocus.rb (see docs/RELEASING.md).
 class Vofocus < Formula
   desc "Drive real VoiceOver on iOS Simulators and devices from agents and CI"
   homepage "https://github.com/marybm-dev/vofocus"
-  url "https://github.com/marybm-dev/vofocus/archive/refs/tags/v0.11.1.tar.gz"
-  sha256 "7dd84788f3f49e0f1b4fecec0ced2fc59cbfc9e9b801ac20bae7071e70a110d1"
+  url "https://github.com/marybm-dev/vofocus/archive/refs/tags/v0.12.0.tar.gz"
+  sha256 "cd43ba08c559b1d7fb6ab6f5fd74a3bcf9c28ee3a5bc2f9f799accdc2e0da8bd"
   license "Apache-2.0"
   head "https://github.com/marybm-dev/vofocus.git", branch: "main"
 
+  bottle do
+    root_url "https://github.com/marybm-dev/vofocus/releases/download/v0.12.0"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "d156942321d989cdcf896a3f9a081e53042b5898010e219f433df24ade05679b"
+  end
+
+  # Only to build; installing a bottle doesn't need it.
   depends_on "xcodegen" => :build
   depends_on :macos
-  # The runner is built on first use, with XCUIVoiceOverService from Xcode 27.
+  # Needed at run time too, bottle or not: the runner is built on first use, with
+  # XCUIVoiceOverService from Xcode 27.
   depends_on xcode: "27.0"
 
   def install
@@ -41,5 +49,10 @@ class Vofocus < Formula
     assert_equal version.to_s, shell_output("#{bin}/vofocus --version").strip
     assert_match "No device signing", shell_output("#{bin}/vofocus setup")
     assert_path_exists pkgshare/"VOFocus.xcodeproj"
+    # `vofocus demo` builds the demo app from these and runs its scenarios.
+    assert_path_exists pkgshare/"DemoApp"
+    assert_path_exists pkgshare/"scripts/build-demo.sh"
+    assert_path_exists pkgshare/"scenarios/demo/static-order.yml"
+    assert_match "no demo scenario named nonexistent", shell_output("#{bin}/vofocus demo nonexistent 2>&1", 2)
   end
 end
